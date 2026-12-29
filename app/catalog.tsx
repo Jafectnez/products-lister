@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { money, searchProducts, type Product } from "@/lib/products";
 import ProductDialog from "./product-dialog";
 import { downloadReport } from "./report";
+import Scanner from "./scanner";
 
 const STEP = 50;
 
@@ -15,6 +16,19 @@ export default function Catalog({ products, isAdmin }: { products: Product[]; is
   // undefined = cerrado, null = producto nuevo
   const [editing, setEditing] = useState<Product | null>();
 
+  const [scanning, setScanning] = useState(false);
+  // Último código leído con la cámara, para ofrecer crearlo si no existe.
+  const [scanned, setScanned] = useState("");
+  // Código de barras con el que se abre un producto nuevo.
+  const [newBarcode, setNewBarcode] = useState("");
+
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // Solo con mouse: en pantallas táctiles el foco abriría el teclado al entrar.
+  useEffect(() => {
+    if (window.matchMedia("(pointer: fine)").matches) searchRef.current?.focus();
+  }, []);
+
   const results = searchProducts(products, query);
 
   return (
@@ -22,22 +36,25 @@ export default function Catalog({ products, isAdmin }: { products: Product[]; is
       <div className="sticky top-0 z-10 flex flex-wrap gap-2 bg-slate-50 py-3">
         <Input
           type="search"
-          autoFocus
+          ref={searchRef}
           aria-label="Buscar producto"
-          placeholder="Buscar por nombre, código o código de barras"
+          placeholder="Buscar por nombre o código"
           value={query}
           onChange={(e) => { setQuery(e.target.value); setLimit(STEP); }}
           // Tras Enter (o un escaneo) el texto queda seleccionado para buscar el siguiente.
           onKeyDown={(e) => e.key === "Enter" && e.currentTarget.select()}
-          className="h-11 min-w-[220px] flex-1 text-base"
+          className="h-11 basis-full text-base md:text-base lg:basis-0 lg:flex-1"
         />
+        <Button variant="outline" className="h-11 flex-1 lg:flex-none" onClick={() => setScanning(true)}>
+          Escanear
+        </Button>
         {isAdmin && (
           <>
-            <Button className="h-11 bg-emerald-600 hover:bg-emerald-700" onClick={() => setEditing(null)}>
+            <Button className="h-11 flex-1 bg-emerald-600 px-2 hover:bg-emerald-700 lg:flex-none lg:px-4" onClick={() => { setNewBarcode(""); setEditing(null); }}>
               Nuevo producto
             </Button>
-            <Button variant="outline" className="h-11" onClick={() => downloadReport(products)}>
-              Generar reporte
+            <Button variant="outline" className="h-11 flex-1 px-2 lg:flex-none lg:px-4" onClick={() => downloadReport(products)}>
+              Reporte
             </Button>
           </>
         )}
@@ -53,7 +70,7 @@ export default function Catalog({ products, isAdmin }: { products: Product[]; is
                 <h2 className="font-semibold leading-tight">
                   {p.producto}
                   {p.codigo_barras && (
-                    <span className="ml-1 break-all text-xs font-normal text-slate-500">({p.codigo_barras})</span>
+                    <span className="ml-1 inline-block text-xs font-normal text-slate-500">({p.codigo_barras})</span>
                   )}
                 </h2>
                 <p className="text-sm text-slate-500">
@@ -90,7 +107,7 @@ export default function Catalog({ products, isAdmin }: { products: Product[]; is
             </dl>
 
             {isAdmin && (
-              <Button variant="outline" size="sm" className="mt-3 self-end" onClick={() => setEditing(p)}>
+              <Button variant="outline" className="mt-3 h-11 w-full sm:h-9 sm:w-auto sm:self-end" onClick={() => setEditing(p)}>
                 Editar
               </Button>
             )}
@@ -98,7 +115,16 @@ export default function Catalog({ products, isAdmin }: { products: Product[]; is
         ))}
       </ul>
 
-      {!results.length && <p className="py-12 text-center text-slate-500">Sin resultados.</p>}
+      {!results.length && (
+        <div className="space-y-3 py-12 text-center text-slate-500">
+          <p>Sin resultados.</p>
+          {isAdmin && scanned && query === scanned && (
+            <Button className="bg-emerald-600 hover:bg-emerald-700" onClick={() => { setNewBarcode(scanned); setEditing(null); }}>
+              Crear producto con este código
+            </Button>
+          )}
+        </div>
+      )}
       {results.length > limit && (
         <div className="py-4 text-center">
           <Button variant="outline" onClick={() => setLimit(limit + STEP)}>Mostrar más</Button>
@@ -106,7 +132,14 @@ export default function Catalog({ products, isAdmin }: { products: Product[]; is
       )}
 
       {isAdmin && editing !== undefined && (
-        <ProductDialog product={editing} onClose={() => setEditing(undefined)} />
+        <ProductDialog product={editing} initialBarcode={newBarcode} onClose={() => setEditing(undefined)} />
+      )}
+
+      {scanning && (
+        <Scanner
+          onClose={() => setScanning(false)}
+          onScan={(code) => { setScanning(false); setScanned(code); setQuery(code); setLimit(STEP); }}
+        />
       )}
     </>
   );

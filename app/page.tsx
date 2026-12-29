@@ -39,9 +39,9 @@ export default async function Page() {
     <>
       <header className="bg-emerald-700 text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <div>
+          <div className="min-w-0">
             <h1 className="text-lg font-bold">Listador de Productos</h1>
-            <p className="text-xs text-emerald-100">
+            <p className="truncate text-xs text-emerald-100">
               {user.email}
               {profile && ` · ${isAdmin ? "Administrador" : "Empleado"}`}
             </p>
