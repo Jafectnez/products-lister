@@ -8,6 +8,8 @@ Next.js + Supabase. Requiere Node 24.
 
 1. Crear un proyecto en [Supabase](https://supabase.com).
 2. En *SQL Editor*, pegar y ejecutar todo `supabase/migrations/0001_init.sql`. Crea las tablas, las funciones y las reglas de acceso. Se ejecuta una sola vez.
+
+   Después, ejecutar `supabase/migrations/0002_realtime.sql`, también una sola vez, para que los cambios de un admin aparezcan al instante en las demás pantallas.
 3. En *Authentication*, desactivar el registro público (*Allow new users to sign up*).
 4. En *Authentication > Users > Add user*, crear dos usuarios: uno será el admin y otro el empleado. El correo es indiferente. Marcar *Auto Confirm User*.
 5. En *SQL Editor*, asignar el rol a cada uno, cambiando los dos correos por los que se usaron:

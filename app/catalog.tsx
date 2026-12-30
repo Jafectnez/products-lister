@@ -7,6 +7,7 @@ import { money, searchProducts, type Product } from "@/lib/products";
 import ProductDialog from "./product-dialog";
 import { downloadReport } from "./report";
 import Scanner from "./scanner";
+import { useLiveProducts } from "./use-live-products";
 
 const STEP = 50;
 
@@ -23,6 +24,8 @@ export default function Catalog({ products, isAdmin }: { products: Product[]; is
   const [newBarcode, setNewBarcode] = useState("");
 
   const searchRef = useRef<HTMLInputElement>(null);
+
+  useLiveProducts();
 
   // Solo con mouse: en pantallas táctiles el foco abriría el teclado al entrar.
   useEffect(() => {
