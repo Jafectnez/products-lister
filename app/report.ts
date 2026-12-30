@@ -8,6 +8,7 @@ export async function downloadReport(products: Product[]) {
     "Código de barras": p.codigo_barras,
     Producto: p.producto,
     "Denominación": p.denominacion,
+    Etiquetas: p.etiquetas.join(", "),
     Proveedor: p.proveedor ?? "",
     Cantidad: p.cantidad,
     "Precio de Venta": p.precio,

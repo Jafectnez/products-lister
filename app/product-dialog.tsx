@@ -18,6 +18,7 @@ const FIELDS: Field[] = [
   ["precio_credito", "Precio de crédito", "number"],
   ["precio_costo", "Precio de costo", "number"],
   ["proveedor", "Proveedor (opcional)", "text"],
+  ["etiquetas", "Etiquetas (opcional, separadas por comas)", "text"],
 ];
 
 interface Props {
@@ -81,7 +82,11 @@ export default function ProductDialog({ product, initialBarcode, onClose }: Prop
               required={required}
               min={type === "number" ? 0 : undefined}
               step={type === "number" ? (name === "cantidad" ? "any" : "0.01") : undefined}
-              defaultValue={product?.[name] ?? (name === "codigo_barras" ? initialBarcode : "") ?? ""}
+              defaultValue={
+                name === "etiquetas"
+                  ? product?.etiquetas.join(", ")
+                  : product?.[name] ?? (name === "codigo_barras" ? initialBarcode : "") ?? ""
+              }
               // Un lector envía Enter al final: que no guarde el formulario.
               onKeyDown={name === "codigo_barras" ? (e) => e.key === "Enter" && e.preventDefault() : undefined}
             />

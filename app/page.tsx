@@ -9,7 +9,7 @@ const PAGE = 1000; // máximo de filas por consulta en Supabase
 
 async function getProducts(isAdmin: boolean) {
   const supabase = createClient();
-  const columns = "codigo,codigo_barras,producto,denominacion,cantidad,precio,precio_credito";
+  const columns = "codigo,codigo_barras,producto,denominacion,cantidad,precio,precio_credito,etiquetas";
   const products: Product[] = [];
 
   for (let from = 0; ; from += PAGE) {

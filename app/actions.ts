@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { uniqueTags } from "@/lib/products";
 import { createClient } from "@/lib/supabase/server";
 
 const text = z.string().trim();
@@ -19,6 +20,8 @@ const schema = z.object({
   precio_credito: optionalAmount,
   precio_costo: optionalAmount,
   proveedor: text.transform((v) => v || null),
+  // Llegan separadas por comas y se guardan como lista.
+  etiquetas: text.transform((v) => uniqueTags(v.split(","))),
 });
 
 // Los permisos los impone la base de datos (RLS), no estas funciones.
