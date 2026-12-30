@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import type { Product } from "@/lib/products";
@@ -39,12 +40,16 @@ export default async function Page() {
     <>
       <header className="bg-emerald-700 text-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <div className="min-w-0">
-            <h1 className="text-lg font-bold">Listador de Productos</h1>
-            <p className="truncate text-xs text-emerald-100">
-              {user.email}
-              {profile && ` · ${isAdmin ? "Administrador" : "Empleado"}`}
-            </p>
+          <div className="flex min-w-0 items-center gap-3">
+            {/* El mismo archivo que se usa de favicon. */}
+            <Image src="/icon.svg" alt="" width={40} height={40} unoptimized className="shrink-0" />
+            <div className="min-w-0">
+              <h1 className="text-lg font-bold">Listador de Productos</h1>
+              <p className="truncate text-xs text-emerald-100">
+                {user.email}
+                {profile && ` · ${isAdmin ? "Administrador" : "Empleado"}`}
+              </p>
+            </div>
           </div>
           <form action={logout}>
             <Button type="submit" variant="ghost" className="text-white hover:bg-emerald-600 hover:text-white">

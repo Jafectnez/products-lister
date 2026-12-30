@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
+const title = "Listador de Productos";
+const description = "Consulta de precios e inventario.";
+
 export const metadata: Metadata = {
-  title: "Listador de Productos",
+  title,
+  description,
+  // Vista previa al compartir el enlace. La imagen es app/opengraph-image.png.
+  openGraph: { title, description, siteName: title, type: "website", locale: "es" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
